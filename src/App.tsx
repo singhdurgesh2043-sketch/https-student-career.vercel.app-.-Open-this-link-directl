@@ -21,6 +21,7 @@ import { LoginScreen } from './screens/LoginScreen';
 import { RegisterScreen } from './screens/RegisterScreen';
 import { DashboardScreen } from './screens/DashboardScreen';
 import { StudentsScreen } from './screens/StudentsScreen';
+import { TeachersScreen } from './screens/TeachersScreen';
 import { AttendanceScreen } from './screens/AttendanceScreen';
 import { FeesScreen } from './screens/FeesScreen';
 import { TimetableScreen } from './screens/TimetableScreen';
@@ -122,6 +123,7 @@ export function AppContent() {
 
   // Hydrate from Storage on Mount and Screen Change
   useEffect(() => {
+    window.scrollTo(0, 0);
     const loadedCentre = AppStorage.getCentre();
     const loadedLicence = AppStorage.getLicence(loadedCentre.id);
     setCentre(loadedCentre);
@@ -167,6 +169,21 @@ export function AppContent() {
   const handleDeleteStudent = (id: string) => {
     const updated = AppStorage.deleteStudent(id, centre.id);
     setStudents(updated);
+  };
+
+  const handleAddTeacher = (t: Teacher) => {
+    const updated = AppStorage.addTeacher(t, centre.id);
+    setTeachers(updated);
+  };
+
+  const handleUpdateTeacher = (t: Teacher) => {
+    const updated = AppStorage.updateTeacher(t, centre.id);
+    setTeachers(updated);
+  };
+
+  const handleDeleteTeacher = (id: string) => {
+    const updated = AppStorage.deleteTeacher(id, centre.id);
+    setTeachers(updated);
   };
 
   const handleSaveAttendance = (records: AttendanceRecord[]) => {
@@ -268,8 +285,8 @@ export function AppContent() {
         onNavigate={(screen) => setCurrentScreen(screen)}
       />
 
-      {/* Main Scrollable Content Area */}
-      <main className="flex-1 max-w-md w-full mx-auto p-4 pb-24">
+      {/* Main Scrollable Content Area — flex-1 with bottom clearance so sticky BottomNav never overlaps */}
+      <main className="flex-1 max-w-md w-full mx-auto p-4 pb-8">
         {currentScreen === 'dashboard' && (
           <DashboardScreen
             centre={centre}
@@ -277,6 +294,7 @@ export function AppContent() {
             batches={batches}
             attendance={attendance}
             payments={payments}
+            teachers={teachers}
             onNavigate={(screen) => setCurrentScreen(screen)}
           />
         )}
@@ -289,6 +307,18 @@ export function AppContent() {
             onAddStudent={handleAddStudent}
             onUpdateStudent={handleUpdateStudent}
             onDeleteStudent={handleDeleteStudent}
+          />
+        )}
+
+        {currentScreen === 'teachers' && (
+          <TeachersScreen
+            teachers={teachers}
+            batches={batches}
+            centre={centre}
+            userRole={userRole}
+            onAddTeacher={handleAddTeacher}
+            onUpdateTeacher={handleUpdateTeacher}
+            onDeleteTeacher={handleDeleteTeacher}
           />
         )}
 
@@ -325,6 +355,10 @@ export function AppContent() {
             students={students}
             reports={reports}
             centre={centre}
+            teachers={teachers}
+            batches={batches}
+            attendance={attendance}
+            payments={payments}
             onAddReport={handleAddReport}
           />
         )}

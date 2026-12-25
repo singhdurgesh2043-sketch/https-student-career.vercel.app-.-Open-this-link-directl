@@ -83,6 +83,11 @@ export interface Student {
   is_demo?: boolean;
   total_paid?: number;
   pending_balance?: number;
+  gender?: 'Boy' | 'Girl' | 'Other';
+  category?: 'General' | 'OBC' | 'SC' | 'ST' | 'EWS';
+  apaar_id?: string;
+  medium?: 'Hindi' | 'English' | 'Bilingual';
+  school_name?: string;
 }
 
 export interface Batch {
@@ -108,9 +113,12 @@ export interface Teacher {
   name: string;
   phone: string;
   email?: string;
+  designation?: string;
   subjects: string[];
   qualification?: string;
   salary_monthly?: number;
+  joining_date?: string;
+  status?: 'active' | 'inactive';
   is_demo?: boolean;
 }
 
@@ -167,6 +175,7 @@ export type ActiveScreen =
   | 'register' 
   | 'dashboard' 
   | 'students' 
+  | 'teachers'
   | 'attendance' 
   | 'fees' 
   | 'timetable' 

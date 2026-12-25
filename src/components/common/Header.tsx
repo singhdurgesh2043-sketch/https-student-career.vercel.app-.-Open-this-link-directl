@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bell, GraduationCap, ShieldCheck, User, QrCode } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User, QrCode } from 'lucide-react';
 import { CentreProfile, ActiveScreen } from '../../types';
 
 interface HeaderProps {
@@ -8,13 +8,27 @@ interface HeaderProps {
   onNavigate: (screen: ActiveScreen) => void;
 }
 
+const formatDisplayTitle = (name?: string): string => {
+  if (!name) return 'Student Career';
+  const trimmed = name.trim();
+  // Convert all-caps institution names to readable Title Case while keeping mixed-case names intact
+  if (trimmed.length > 4 && trimmed === trimmed.toUpperCase()) {
+    return trimmed
+      .toLowerCase()
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  }
+  return trimmed;
+};
+
 export const Header: React.FC<HeaderProps> = ({ centre, currentScreen, onNavigate }) => {
   const getScreenTitle = () => {
     switch (currentScreen) {
       case 'dashboard':
-        return centre.name || 'STUDENT CAREER';
+        return formatDisplayTitle(centre.name);
       case 'students':
         return 'Student Directory';
+      case 'teachers':
+        return 'Faculty & Staff';
       case 'attendance':
         return 'Daily Attendance';
       case 'fees':
@@ -30,52 +44,61 @@ export const Header: React.FC<HeaderProps> = ({ centre, currentScreen, onNavigat
       case 'download':
         return 'Download App & QR';
       default:
-        return 'STUDENT CAREER';
+        return 'Student Career';
     }
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-gradient-to-r from-blue-900 via-blue-800 to-indigo-900 text-white shadow-md">
-      <div className="max-w-md mx-auto px-4 py-3.5 flex items-center justify-between">
+    <header className="sticky top-0 z-30 bg-slate-950/95 backdrop-blur-xl border-b border-white/10 text-white shadow-lg shadow-slate-950/20">
+      <div className="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
         {/* Brand / Title */}
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-white/10 backdrop-blur border border-white/20 flex items-center justify-center shadow-inner">
-            <GraduationCap className="w-6 h-6 text-blue-200" />
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 rounded-xl bg-blue-700 text-white flex items-center justify-center shadow-md border border-white/20 shrink-0">
+            <GraduationCap className="w-5 h-5 text-white" aria-hidden="true" />
           </div>
-          <div>
-            <h1 className="text-base font-bold tracking-tight text-white leading-tight truncate max-w-[180px]">
+          <div className="min-w-0">
+            <h1 className="text-sm font-bold tracking-tight text-white leading-tight truncate max-w-[190px]">
               {getScreenTitle()}
             </h1>
-            <p className="text-[11px] text-blue-200/80 font-medium truncate max-w-[180px]">
-              {centre.code || 'ONE-TIME LICENSE'} • {centre.city || 'India'}
-            </p>
+            <div className="flex items-center gap-1.5 mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
+              <p className="text-[11px] text-blue-100 font-medium truncate max-w-[170px]">
+                {centre.code || 'License Active'} • {centre.city || 'Tuition Portal'}
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Quick action buttons */}
-        <div className="flex items-center gap-1.5">
+        {/* Quick action buttons — unified icon button style */}
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
+            type="button"
             onClick={() => onNavigate('download')}
+            aria-label="Download App & QR Code"
             title="Download App & QR Code"
-            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center text-blue-100 transition border border-white/10"
+            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center text-white transition border border-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
-            <QrCode className="w-4 h-4 text-emerald-300" />
+            <QrCode className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <button
+            type="button"
             onClick={() => onNavigate('settings')}
+            aria-label="Account & Licence Settings"
             title="Account & Licence"
-            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center text-blue-100 transition"
+            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center text-white transition border border-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
           >
-            <User className="w-4 h-4" />
+            <User className="w-4 h-4" aria-hidden="true" />
           </button>
-          
+
           <button
+            type="button"
             onClick={() => onNavigate('superadmin')}
+            aria-label="Super Admin Portal"
             title="Super Admin Portal"
-            className="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-400/30 hover:bg-amber-500/30 active:scale-95 flex items-center justify-center transition"
+            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 flex items-center justify-center text-amber-300 transition border border-white/15 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
           >
-            <ShieldCheck className="w-4 h-4" />
+            <ShieldCheck className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

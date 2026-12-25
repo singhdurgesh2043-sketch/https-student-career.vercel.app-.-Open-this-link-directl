@@ -27,29 +27,40 @@ export const BottomNav: React.FC<BottomNavProps> = ({ currentScreen, onNavigate 
   ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(0,0,0,0.04)]">
-      <div className="max-w-md mx-auto px-2 py-1.5 flex items-center justify-around">
+    <nav
+      aria-label="Primary navigation"
+      className="sticky bottom-0 mt-auto w-full z-30 bg-white/95 backdrop-blur-xl border-t border-slate-200/80 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-[env(safe-area-inset-bottom)]"
+    >
+      <div className="max-w-md mx-auto px-1.5 py-1.5 flex items-center justify-between gap-0.5">
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = currentScreen === item.id;
           return (
             <button
               key={item.id}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
               onClick={() => onNavigate(item.id)}
-              className={`flex flex-col items-center justify-center py-1 px-1.5 rounded-xl transition-all duration-200 ${
+              className={`flex-1 min-w-0 min-h-[48px] flex flex-col items-center justify-center py-1 px-0.5 rounded-xl transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                 isActive
-                  ? 'text-blue-700 font-bold scale-105'
-                  : 'text-slate-500 hover:text-slate-800'
+                  ? 'text-blue-700 font-bold'
+                  : 'text-slate-600 hover:text-slate-900 active:scale-95'
               }`}
             >
               <div
-                className={`p-1.5 rounded-xl transition-colors ${
-                  isActive ? 'bg-blue-50 text-blue-700 shadow-sm' : 'bg-transparent'
+                className={`p-1.5 rounded-lg transition ${
+                  isActive
+                    ? 'bg-blue-700 text-white shadow-sm'
+                    : 'bg-transparent text-slate-600'
                 }`}
               >
-                <Icon className={`w-5 h-5 ${isActive ? 'stroke-[2.4]' : 'stroke-[1.8]'}`} />
+                <Icon className="w-4 h-4" aria-hidden="true" />
               </div>
-              <span className={`text-[10px] mt-0.5 tracking-tight ${isActive ? 'font-semibold text-blue-800' : 'font-normal'}`}>
+              <span
+                className={`text-[10px] mt-0.5 truncate max-w-full tracking-tight ${
+                  isActive ? 'font-bold text-blue-700' : 'font-medium text-slate-600'
+                }`}
+              >
                 {item.label}
               </span>
             </button>

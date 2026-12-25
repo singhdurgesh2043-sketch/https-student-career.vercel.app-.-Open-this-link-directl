@@ -71,9 +71,12 @@ export const INITIAL_TEACHERS: Teacher[] = [
     name: 'Prof. Rajesh Sharma',
     phone: '9876543210',
     email: 'rajesh@apexacademy.edu',
+    designation: 'Senior Faculty',
     subjects: ['Mathematics', 'Statistics'],
     qualification: 'M.Sc. Mathematics, B.Ed (15 yrs exp)',
     salary_monthly: 45000,
+    joining_date: '2025-07-01',
+    status: 'active',
     is_demo: true,
   },
   {
@@ -82,9 +85,12 @@ export const INITIAL_TEACHERS: Teacher[] = [
     name: 'Dr. Sunita Verma',
     phone: '9823456781',
     email: 'sunita.v@apexacademy.edu',
+    designation: 'Faculty Head',
     subjects: ['Physics', 'Applied Science'],
     qualification: 'Ph.D. Physics (Ex-IIT Faculty)',
     salary_monthly: 40000,
+    joining_date: '2025-08-15',
+    status: 'active',
     is_demo: true,
   },
   {
@@ -93,9 +99,12 @@ export const INITIAL_TEACHERS: Teacher[] = [
     name: 'Er. Amit Kulkarni',
     phone: '9845123456',
     email: 'amit.k@apexacademy.edu',
+    designation: 'Faculty',
     subjects: ['Chemistry', 'Biology'],
     qualification: 'B.Tech Chemical, M.Sc Chemistry',
     salary_monthly: 38000,
+    joining_date: '2025-09-01',
+    status: 'active',
     is_demo: true,
   },
 ];
@@ -174,6 +183,11 @@ export const INITIAL_STUDENTS: Student[] = [
     is_active: true,
     total_paid: 2300,
     pending_balance: 0,
+    gender: 'Boy',
+    category: 'General',
+    apaar_id: 'PEN-2026-9912',
+    medium: 'Hindi',
+    school_name: 'Govt. Model Sr. Sec. School, Jaipur',
     is_demo: true,
   },
   {
@@ -198,6 +212,11 @@ export const INITIAL_STUDENTS: Student[] = [
     is_active: true,
     total_paid: 0,
     pending_balance: 3500,
+    gender: 'Girl',
+    category: 'OBC',
+    apaar_id: 'PEN-2026-8841',
+    medium: 'English',
+    school_name: 'Maharani Girls Sr. Sec. School, Jaipur',
     is_demo: true,
   },
   {
@@ -222,6 +241,11 @@ export const INITIAL_STUDENTS: Student[] = [
     is_active: true,
     total_paid: 1000,
     pending_balance: 1200,
+    gender: 'Boy',
+    category: 'SC',
+    apaar_id: 'PEN-2026-7732',
+    medium: 'Hindi',
+    school_name: 'Govt. Excellence School, Sanganer',
     is_demo: true,
   },
   {
@@ -246,6 +270,11 @@ export const INITIAL_STUDENTS: Student[] = [
     is_active: true,
     total_paid: 4000,
     pending_balance: 0,
+    gender: 'Girl',
+    category: 'General',
+    apaar_id: 'PEN-2026-6654',
+    medium: 'English',
+    school_name: 'St. Xavier Public School, Jaipur',
     is_demo: true,
   },
   {
@@ -270,6 +299,11 @@ export const INITIAL_STUDENTS: Student[] = [
     is_active: true,
     total_paid: 0,
     pending_balance: 2000,
+    gender: 'Boy',
+    category: 'EWS',
+    apaar_id: 'PEN-2026-5543',
+    medium: 'Bilingual',
+    school_name: 'Adarsh Vidya Mandir, Jaipur',
     is_demo: true,
   },
 ];
@@ -327,7 +361,14 @@ export const INITIAL_PAYMENTS: FeePayment[] = [
   },
 ];
 
+const getPastDate = (daysAgo: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() - daysAgo);
+  return d.toISOString().split('T')[0];
+};
+
 export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
+  // Today's records
   {
     id: 'att-1',
     centre_id: 'centre-sc-101',
@@ -335,7 +376,7 @@ export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
     student_name: 'Aarav Patel',
     batch_id: 'batch-1',
     batch_name: 'Class 10th - Boards Foundation',
-    date: new Date().toISOString().split('T')[0],
+    date: getPastDate(0),
     status: 'present',
     remarks: 'Active in class discussion',
     is_demo: true,
@@ -347,7 +388,7 @@ export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
     student_name: 'Ananya Sharma',
     batch_id: 'batch-2',
     batch_name: 'Class 12th - PCM Elite',
-    date: new Date().toISOString().split('T')[0],
+    date: getPastDate(0),
     status: 'present',
     remarks: 'Submitted chemistry assignment',
     is_demo: true,
@@ -359,7 +400,7 @@ export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
     student_name: 'Rohan Deshmukh',
     batch_id: 'batch-1',
     batch_name: 'Class 10th - Boards Foundation',
-    date: new Date().toISOString().split('T')[0],
+    date: getPastDate(0),
     status: 'absent',
     remarks: 'Fever reported by parent',
     is_demo: true,
@@ -371,7 +412,7 @@ export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
     student_name: 'Priya Mehta',
     batch_id: 'batch-2',
     batch_name: 'Class 12th - PCM Elite',
-    date: new Date().toISOString().split('T')[0],
+    date: getPastDate(0),
     status: 'late',
     remarks: '15 mins late due to traffic',
     is_demo: true,
@@ -383,11 +424,47 @@ export const INITIAL_ATTENDANCE: AttendanceRecord[] = [
     student_name: 'Kabir Singh',
     batch_id: 'batch-3',
     batch_name: 'Class 9th - Junior Achievers',
-    date: new Date().toISOString().split('T')[0],
+    date: getPastDate(0),
     status: 'present',
     remarks: 'Completed algebra drill',
     is_demo: true,
   },
+  // Yesterday (1 day ago)
+  { id: 'att-d1-1', centre_id: 'centre-sc-101', student_id: 'std-1', student_name: 'Aarav Patel', date: getPastDate(1), status: 'present', is_demo: true },
+  { id: 'att-d1-2', centre_id: 'centre-sc-101', student_id: 'std-2', student_name: 'Ananya Sharma', date: getPastDate(1), status: 'present', is_demo: true },
+  { id: 'att-d1-3', centre_id: 'centre-sc-101', student_id: 'std-3', student_name: 'Rohan Deshmukh', date: getPastDate(1), status: 'present', is_demo: true },
+  { id: 'att-d1-4', centre_id: 'centre-sc-101', student_id: 'std-4', student_name: 'Priya Mehta', date: getPastDate(1), status: 'present', is_demo: true },
+  { id: 'att-d1-5', centre_id: 'centre-sc-101', student_id: 'std-5', student_name: 'Kabir Singh', date: getPastDate(1), status: 'absent', is_demo: true },
+  // 2 days ago
+  { id: 'att-d2-1', centre_id: 'centre-sc-101', student_id: 'std-1', student_name: 'Aarav Patel', date: getPastDate(2), status: 'present', is_demo: true },
+  { id: 'att-d2-2', centre_id: 'centre-sc-101', student_id: 'std-2', student_name: 'Ananya Sharma', date: getPastDate(2), status: 'present', is_demo: true },
+  { id: 'att-d2-3', centre_id: 'centre-sc-101', student_id: 'std-3', student_name: 'Rohan Deshmukh', date: getPastDate(2), status: 'present', is_demo: true },
+  { id: 'att-d2-4', centre_id: 'centre-sc-101', student_id: 'std-4', student_name: 'Priya Mehta', date: getPastDate(2), status: 'present', is_demo: true },
+  { id: 'att-d2-5', centre_id: 'centre-sc-101', student_id: 'std-5', student_name: 'Kabir Singh', date: getPastDate(2), status: 'present', is_demo: true },
+  // 3 days ago
+  { id: 'att-d3-1', centre_id: 'centre-sc-101', student_id: 'std-1', student_name: 'Aarav Patel', date: getPastDate(3), status: 'present', is_demo: true },
+  { id: 'att-d3-2', centre_id: 'centre-sc-101', student_id: 'std-2', student_name: 'Ananya Sharma', date: getPastDate(3), status: 'absent', is_demo: true },
+  { id: 'att-d3-3', centre_id: 'centre-sc-101', student_id: 'std-3', student_name: 'Rohan Deshmukh', date: getPastDate(3), status: 'present', is_demo: true },
+  { id: 'att-d3-4', centre_id: 'centre-sc-101', student_id: 'std-4', student_name: 'Priya Mehta', date: getPastDate(3), status: 'present', is_demo: true },
+  { id: 'att-d3-5', centre_id: 'centre-sc-101', student_id: 'std-5', student_name: 'Kabir Singh', date: getPastDate(3), status: 'present', is_demo: true },
+  // 4 days ago
+  { id: 'att-d4-1', centre_id: 'centre-sc-101', student_id: 'std-1', student_name: 'Aarav Patel', date: getPastDate(4), status: 'present', is_demo: true },
+  { id: 'att-d4-2', centre_id: 'centre-sc-101', student_id: 'std-2', student_name: 'Ananya Sharma', date: getPastDate(4), status: 'present', is_demo: true },
+  { id: 'att-d4-3', centre_id: 'centre-sc-101', student_id: 'std-3', student_name: 'Rohan Deshmukh', date: getPastDate(4), status: 'present', is_demo: true },
+  { id: 'att-d4-4', centre_id: 'centre-sc-101', student_id: 'std-4', student_name: 'Priya Mehta', date: getPastDate(4), status: 'present', is_demo: true },
+  { id: 'att-d4-5', centre_id: 'centre-sc-101', student_id: 'std-5', student_name: 'Kabir Singh', date: getPastDate(4), status: 'present', is_demo: true },
+  // 5 days ago
+  { id: 'att-d5-1', centre_id: 'centre-sc-101', student_id: 'std-1', student_name: 'Aarav Patel', date: getPastDate(5), status: 'present', is_demo: true },
+  { id: 'att-d5-2', centre_id: 'centre-sc-101', student_id: 'std-2', student_name: 'Ananya Sharma', date: getPastDate(5), status: 'present', is_demo: true },
+  { id: 'att-d5-3', centre_id: 'centre-sc-101', student_id: 'std-3', student_name: 'Rohan Deshmukh', date: getPastDate(5), status: 'absent', is_demo: true },
+  { id: 'att-d5-4', centre_id: 'centre-sc-101', student_id: 'std-4', student_name: 'Priya Mehta', date: getPastDate(5), status: 'present', is_demo: true },
+  { id: 'att-d5-5', centre_id: 'centre-sc-101', student_id: 'std-5', student_name: 'Kabir Singh', date: getPastDate(5), status: 'present', is_demo: true },
+  // 6 days ago
+  { id: 'att-d6-1', centre_id: 'centre-sc-101', student_id: 'std-1', student_name: 'Aarav Patel', date: getPastDate(6), status: 'present', is_demo: true },
+  { id: 'att-d6-2', centre_id: 'centre-sc-101', student_id: 'std-2', student_name: 'Ananya Sharma', date: getPastDate(6), status: 'present', is_demo: true },
+  { id: 'att-d6-3', centre_id: 'centre-sc-101', student_id: 'std-3', student_name: 'Rohan Deshmukh', date: getPastDate(6), status: 'present', is_demo: true },
+  { id: 'att-d6-4', centre_id: 'centre-sc-101', student_id: 'std-4', student_name: 'Priya Mehta', date: getPastDate(6), status: 'present', is_demo: true },
+  { id: 'att-d6-5', centre_id: 'centre-sc-101', student_id: 'std-5', student_name: 'Kabir Singh', date: getPastDate(6), status: 'present', is_demo: true },
 ];
 
 export const INITIAL_REPORTS: ProgressReport[] = [
@@ -708,6 +785,34 @@ export const AppStorage = {
     const updated = [...otherCentres, ...teachers];
     setItem(STORAGE_KEYS.TEACHERS, updated);
     return teachers;
+  },
+
+  addTeacher(teacher: Teacher, centreId?: string): Teacher[] {
+    const targetId = centreId || teacher.centre_id || this.getActiveCentreId();
+    const targetCentre = this.getCentre(targetId);
+    const fullTeacher: Teacher = {
+      ...teacher,
+      centre_id: targetId,
+      status: teacher.status || 'active',
+      is_demo: targetCentre.is_demo || false,
+    };
+    const current = this.getTeachers(targetId);
+    const updated = [fullTeacher, ...current];
+    return this.saveTeachers(updated, targetId);
+  },
+
+  updateTeacher(teacher: Teacher, centreId?: string): Teacher[] {
+    const targetId = centreId || teacher.centre_id || this.getActiveCentreId();
+    const current = this.getTeachers(targetId);
+    const updated = current.map((t) => (t.id === teacher.id ? teacher : t));
+    return this.saveTeachers(updated, targetId);
+  },
+
+  deleteTeacher(teacherId: string, centreId?: string): Teacher[] {
+    const targetId = centreId || this.getActiveCentreId();
+    const current = this.getTeachers(targetId);
+    const updated = current.filter((t) => t.id !== teacherId);
+    return this.saveTeachers(updated, targetId);
   },
 
   // ==========================================
