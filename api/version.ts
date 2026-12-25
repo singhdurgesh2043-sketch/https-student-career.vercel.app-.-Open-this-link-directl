@@ -27,25 +27,25 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   const LATEST_RELEASE_URL = `${GITHUB_REPO}/releases/latest/download`;
 
   return res.status(200).json({
-    versionCode: 1,
-    versionName: '1.0.0',
-    webVersion: '1.0.0',
+    versionCode: 2,
+    versionName: '1.1.0',
+    webVersion: '1.1.0',
     minSupportedVersionCode: 1,
     minSupportedNativeVersionCode: 1,
     isMandatory: false,
-    publishedAt: '2026-11-21T09:00:00Z',
-    apkUrl: `${LATEST_RELEASE_URL}/StudentCareerApp-release.apk`,
-    aabUrl: `${LATEST_RELEASE_URL}/StudentCareerApp-release.aab`,
-    apkSha256: '47a988d4474771960249c5ebfa5566f7f6a788876c43315a676ebf6727289ad9',
-    fileSizeBytes: 3314520,
-    releaseTitle: 'Student Career App v1.0.0 Production Release',
+    publishedAt: '2026-12-25T08:53:46Z',
+    apkUrl: `${GITHUB_REPO}/releases/download/v1.1.0/StudentCareerApp-release.apk`,
+    aabUrl: `${GITHUB_REPO}/releases/download/v1.1.0/StudentCareerApp-release.aab`,
+    apkSha256: 'e4baa0b496579a18a0184e7ce0b58dd7b0dc0a78bae7292923131fbaf1c88dcf',
+    fileSizeBytes: 3649763,
+    releaseTitle: 'Student Career App v1.1.0 — New District-Level UI',
     releaseNotes: [
-      'Hybrid Auto Update Architecture: Instant remote web updates without reinstalling APK',
-      'Cryptographically Verified In-App APK Updates with SHA-256 Checksum Validation',
-      'Strict Server-Side Super Admin Security with HMAC-SHA256 Ephemeral Session Tokens',
-      'Fail-Closed Multi-Tenant Row Level Security (RLS) Database Architecture',
-      'Fresh Registration & Complete Separation of Demo Records from Production Data',
-      'Offline Fallback Support & Protected Administrative Rollback Controls'
+      'New District-Level Oil UI Design & Refined Mobile Navigation',
+      'Dedicated Faculty & Staff Management Screen with Salary Privacy',
+      'Student Govt Demographics: APAAR/PEN ID, Category, Gender & Medium',
+      'Monthly Master Attendance Register (1st–31st) with <75% Flags',
+      'Real-Data Dashboard Analytics & Single-Page District Inspection PDF',
+      'Fixed Login & Dashboard Usability, Contrast & Update Prompt Icon'
     ],
     updateType: 'hybrid', // 'web_only' | 'native_required' | 'hybrid'
     supportEmail: 'support@studentcareer.app',
