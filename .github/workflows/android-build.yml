@@ -72,6 +72,9 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          VERSION_NAME: "1.1.0"
+          VERSION_CODE: "2"
+          IS_MANDATORY: "false"
         run: bash scripts/sign-and-verify.sh
 
       - name: 11. Upload Verified Signed APK Artifact
@@ -111,8 +114,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         continue-on-error: true
         with:
-          tag_name: v1.0.0
-          name: Student Career App v1.0.0 Production Release
+          tag_name: v1.1.0
+          name: Student Career App v1.1.0 (New District-Level UI)
+          make_latest: "true"
           draft: false
           prerelease: false
           files: |

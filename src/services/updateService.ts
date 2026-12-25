@@ -72,9 +72,12 @@ export async function getInstalledAppVersion(): Promise<AppVersionInfo> {
  */
 async function fetchUpdateManifest(): Promise<UpdateManifest> {
   const cacheBust = `?t=${Date.now()}`;
+  // Always check live remote servers BEFORE bundled local /version.json
+  // so installed APKs running local assets always detect new releases.
   const endpoints = [
-    BRANDING.endpoints.updateManifestFallbackUrl + cacheBust,
+    `${BRANDING.officialWebsite}/api/version${cacheBust}`,
     BRANDING.endpoints.updateManifestUrl + cacheBust,
+    BRANDING.endpoints.updateManifestFallbackUrl + cacheBust,
   ];
 
   let lastError: Error | null = null;

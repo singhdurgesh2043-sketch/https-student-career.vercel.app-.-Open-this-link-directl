@@ -1,11 +1,13 @@
 import React from 'react';
-import { GraduationCap, ShieldCheck, User, QrCode } from 'lucide-react';
+import { GraduationCap, ShieldCheck, User, QrCode, Download } from 'lucide-react';
 import { CentreProfile, ActiveScreen } from '../../types';
 
 interface HeaderProps {
   centre: CentreProfile;
   currentScreen: ActiveScreen;
   onNavigate: (screen: ActiveScreen) => void;
+  hasUpdate?: boolean;
+  onOpenUpdate?: () => void;
 }
 
 const formatDisplayTitle = (name?: string): string => {
@@ -20,7 +22,13 @@ const formatDisplayTitle = (name?: string): string => {
   return trimmed;
 };
 
-export const Header: React.FC<HeaderProps> = ({ centre, currentScreen, onNavigate }) => {
+export const Header: React.FC<HeaderProps> = ({
+  centre,
+  currentScreen,
+  onNavigate,
+  hasUpdate = false,
+  onOpenUpdate,
+}) => {
   const getScreenTitle = () => {
     switch (currentScreen) {
       case 'dashboard':
@@ -71,6 +79,22 @@ export const Header: React.FC<HeaderProps> = ({ centre, currentScreen, onNavigat
 
         {/* Quick action buttons — unified icon button style */}
         <div className="flex items-center gap-1.5 shrink-0">
+          {hasUpdate && onOpenUpdate && (
+            <button
+              type="button"
+              onClick={onOpenUpdate}
+              aria-label="New app update available — tap to update"
+              title="Update App Now"
+              className="relative w-9 h-9 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 flex items-center justify-center text-white transition border border-emerald-400/50 shadow-sm cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            >
+              <Download className="w-4 h-4" aria-hidden="true" />
+              <span
+                aria-hidden="true"
+                className="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-400 border-2 border-slate-950 animate-pulse"
+              />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => onNavigate('download')}

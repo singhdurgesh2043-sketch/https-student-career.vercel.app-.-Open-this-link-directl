@@ -12,9 +12,9 @@ export interface AppVersionInfo {
 }
 
 export const CURRENT_APP_VERSION: AppVersionInfo = {
-  versionCode: 1,
-  versionName: '1.0.0',
-  buildDate: '2026-11-21',
+  versionCode: 2,
+  versionName: '1.1.0',
+  buildDate: '2026-12-25',
   packageName: 'com.studentcareer.app',
   environment: 'production',
 };

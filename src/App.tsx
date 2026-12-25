@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { App as CapApp } from '@capacitor/app';
+import { Download } from 'lucide-react';
 import {
   ActiveScreen,
   CentreProfile,
@@ -52,6 +53,11 @@ export function AppContent() {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
 
   // In-App Auto Update Modal State
+  const [availableUpdate, setAvailableUpdate] = useState<{
+    manifest: UpdateManifest;
+    installedVersion: AppVersionInfo;
+    isMandatory: boolean;
+  } | null>(null);
   const [updateModalData, setUpdateModalData] = useState<{
     isOpen: boolean;
     manifest: UpdateManifest | null;
@@ -71,14 +77,22 @@ export function AppContent() {
       console.warn('LiveUpdate watchdog non-blocking warning:', err)
     );
 
-    // 2. Run In-App APK Update Check
+    // 2. Run In-App APK Update Check (always tracks latestManifest so Update icon appears even if dismissed)
     const runAutoUpdateCheck = async () => {
       try {
         const res = await checkForAppUpdate({ force: false });
-        if (res.hasUpdate && res.latestManifest) {
+        const manifest = res.latestManifest;
+        if (manifest && manifest.versionCode > res.installedVersion.versionCode) {
+          setAvailableUpdate({
+            manifest,
+            installedVersion: res.installedVersion,
+            isMandatory: res.isMandatory,
+          });
+        }
+        if (res.hasUpdate && manifest) {
           setUpdateModalData({
             isOpen: true,
-            manifest: res.latestManifest,
+            manifest,
             installedVersion: res.installedVersion,
             isMandatory: res.isMandatory,
           });
@@ -88,11 +102,26 @@ export function AppContent() {
       }
     };
 
-    const timer = setTimeout(runAutoUpdateCheck, 2500);
+    const timer = setTimeout(runAutoUpdateCheck, 1500);
     return () => clearTimeout(timer);
   }, []);
 
+  const handleOpenAvailableUpdate = () => {
+    if (!availableUpdate) return;
+    setUpdateModalData({
+      isOpen: true,
+      manifest: availableUpdate.manifest,
+      installedVersion: availableUpdate.installedVersion,
+      isMandatory: availableUpdate.isMandatory,
+    });
+  };
+
   const handleTriggerUpdateModal = (manifest: UpdateManifest, isMandatory: boolean) => {
+    setAvailableUpdate({
+      manifest,
+      installedVersion: CURRENT_APP_VERSION,
+      isMandatory,
+    });
     setUpdateModalData({
       isOpen: true,
       manifest,
@@ -217,6 +246,34 @@ export function AppContent() {
     setCurrentScreen('login');
   };
 
+  // Shared global Update Dialog + floating icon for standalone screens (Login/Activation/Register)
+  const renderGlobalUpdateUI = (showFloatingButton: boolean) => (
+    <>
+      {showFloatingButton && availableUpdate && !updateModalData.isOpen && (
+        <button
+          type="button"
+          onClick={handleOpenAvailableUpdate}
+          aria-label="New app update available — tap to update"
+          className="fixed top-4 right-4 z-40 h-10 px-3.5 rounded-full bg-emerald-700 hover:bg-emerald-800 active:scale-95 text-white text-xs font-semibold shadow-lg inline-flex items-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
+        >
+          <Download className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span>Update v{availableUpdate.manifest.versionName}</span>
+          <span aria-hidden="true" className="w-2 h-2 rounded-full bg-amber-300 animate-pulse" />
+        </button>
+      )}
+      {updateModalData.isOpen && updateModalData.manifest && (
+        <UpdateModal
+          manifest={updateModalData.manifest}
+          installedVersion={updateModalData.installedVersion}
+          isMandatory={updateModalData.isMandatory}
+          onClose={() =>
+            setUpdateModalData((prev) => ({ ...prev, isOpen: false }))
+          }
+        />
+      )}
+    </>
+  );
+
   // Render standalone full-screen overlays (Splash, Activation, Login, Register)
   if (currentScreen === 'splash') {
     return <SplashScreen onComplete={handleSplashComplete} />;
@@ -224,54 +281,63 @@ export function AppContent() {
 
   if (currentScreen === 'activation') {
     return (
-      <ActivationScreen
-        onActivated={(actLicence, actCentre) => {
-          setLicence(actLicence);
-          setCentre(actCentre);
-          rehydrateCentreData(actCentre.id);
-          setIsAuthenticated(true);
-          setCurrentScreen('dashboard');
-        }}
-      />
+      <>
+        <ActivationScreen
+          onActivated={(actLicence, actCentre) => {
+            setLicence(actLicence);
+            setCentre(actCentre);
+            rehydrateCentreData(actCentre.id);
+            setIsAuthenticated(true);
+            setCurrentScreen('dashboard');
+          }}
+        />
+        {renderGlobalUpdateUI(true)}
+      </>
     );
   }
 
   if (currentScreen === 'login') {
     return (
-      <LoginScreen
-        centre={centre}
-        onLoginSuccess={(role, name) => {
-          const activeCentre = AppStorage.getCentre();
-          const activeLicence = AppStorage.getLicence(activeCentre.id);
-          setCentre(activeCentre);
-          setLicence(activeLicence);
-          setUserRole(role);
-          setUserName(name);
-          rehydrateCentreData(activeCentre.id);
-          setIsAuthenticated(true);
-          setCurrentScreen('dashboard');
-        }}
-        onNavigateToRegister={() => setCurrentScreen('register')}
-        onNavigateToActivation={() => setCurrentScreen('activation')}
-      />
+      <>
+        <LoginScreen
+          centre={centre}
+          onLoginSuccess={(role, name) => {
+            const activeCentre = AppStorage.getCentre();
+            const activeLicence = AppStorage.getLicence(activeCentre.id);
+            setCentre(activeCentre);
+            setLicence(activeLicence);
+            setUserRole(role);
+            setUserName(name);
+            rehydrateCentreData(activeCentre.id);
+            setIsAuthenticated(true);
+            setCurrentScreen('dashboard');
+          }}
+          onNavigateToRegister={() => setCurrentScreen('register')}
+          onNavigateToActivation={() => setCurrentScreen('activation')}
+        />
+        {renderGlobalUpdateUI(true)}
+      </>
     );
   }
 
   if (currentScreen === 'register') {
     return (
-      <RegisterScreen
-        onRegisterSuccess={(newCentre) => {
-          const activeLicence = AppStorage.getLicence(newCentre.id);
-          setCentre(newCentre);
-          setLicence(activeLicence);
-          setUserRole('centre_owner');
-          setUserName(newCentre.owner_name);
-          rehydrateCentreData(newCentre.id);
-          setIsAuthenticated(true);
-          setCurrentScreen('dashboard');
-        }}
-        onNavigateToLogin={() => setCurrentScreen('login')}
-      />
+      <>
+        <RegisterScreen
+          onRegisterSuccess={(newCentre) => {
+            const activeLicence = AppStorage.getLicence(newCentre.id);
+            setCentre(newCentre);
+            setLicence(activeLicence);
+            setUserRole('centre_owner');
+            setUserName(newCentre.owner_name);
+            rehydrateCentreData(newCentre.id);
+            setIsAuthenticated(true);
+            setCurrentScreen('dashboard');
+          }}
+          onNavigateToLogin={() => setCurrentScreen('login')}
+        />
+        {renderGlobalUpdateUI(true)}
+      </>
     );
   }
 
@@ -283,6 +349,8 @@ export function AppContent() {
         centre={centre}
         currentScreen={currentScreen}
         onNavigate={(screen) => setCurrentScreen(screen)}
+        hasUpdate={Boolean(availableUpdate)}
+        onOpenUpdate={handleOpenAvailableUpdate}
       />
 
       {/* Main Scrollable Content Area — flex-1 with bottom clearance so sticky BottomNav never overlaps */}
@@ -396,16 +464,7 @@ export function AppContent() {
       )}
 
       {/* Global In-App Update Dialog */}
-      {updateModalData.isOpen && updateModalData.manifest && (
-        <UpdateModal
-          manifest={updateModalData.manifest}
-          installedVersion={updateModalData.installedVersion}
-          isMandatory={updateModalData.isMandatory}
-          onClose={() =>
-            setUpdateModalData((prev) => ({ ...prev, isOpen: false }))
-          }
-        />
-      )}
+      {renderGlobalUpdateUI(false)}
     </div>
   );
 }
